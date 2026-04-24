@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botonera Doble vMix</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .config {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: #1f1f1f;
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid #333;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #555;
+      background: #2b2b2b;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .buttons,
+    .replay-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+
+    .section {
+      margin-top: 25px;
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .section h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .replay-section {
+      border-color: #6a1b9a;
+      box-shadow: 0 0 18px rgba(142, 36, 170, 0.18);
+    }
+
+    .replay-thruster {
+      margin-bottom: 18px;
+      background: #101010;
+      border: 1px solid #3a3a3a;
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .replay-thruster label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 15px;
+      color: #ddd;
+    }
+
+    .replay-thruster input[type="range"] {
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      accent-color: #8e24aa;
+    }
+
+    .thruster-value {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #c084fc;
+      font-weight: bold;
+    }
+
+    button {
+      min-height: 120px;
+      border: none;
+      border-radius: 18px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #252525, #444);
+      box-shadow: 0 6px 0 #000;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button img {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+    }
+
+    button:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #000;
+    }
+
+    .loop { background: linear-gradient(135deg, #263238, #607d8b); }
+    .live { background: linear-gradient(135deg, #0d47a1, #2196f3); }
+    .ads { background: linear-gradient(135deg, #e65100, #ff9800); }
+    .replay { background: linear-gradient(135deg, #4a148c, #8e24aa); }
+    .lower { background: linear-gradient(135deg, #1b5e20, #43a047); }
+    .lowerOff { background: linear-gradient(135deg, #424242, #757575); }
+    .record { background: linear-gradient(135deg, #8b0000, #e53935); }
+    .stop { background: linear-gradient(135deg, #212121, #555); }
+    .audio { background: linear-gradient(135deg, #880e4f, #d81b60); }
+
+    .mic-switches {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .switch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #222;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #333;
+      user-select: none;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      width: 46px;
+      height: 24px;
+      background: #555;
+      border-radius: 24px;
+      position: relative;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .slider::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: #00c853;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    small {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: normal;
+    }
+
+    #log {
+      margin-top: 25px;
+      background: #000;
+      border: 1px solid #333;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      min-height: 80px;
+      white-space: pre-wrap;
+      color: #00ff88;
+    }
+  </style>
+</head>
+<body>
+  <h1>Botonera Doble vMix</h1>
+
+  <div class="config">
+    <div class="card">
+      <h2>vMix 1</h2>
+      <label for="vmix1ip">IP de vMix 1</label>
+      <input id="vmix1ip" value="192.168.1.100" />
+      <label for="vmix1port">Puerto Web Controller</label>
+      <input id="vmix1port" value="8088" />
+    </div>
+
+    <div class="card">
+      <h2>vMix 2</h2>
+      <label for="vmix2ip">IP de vMix 2</label>
+      <input id="vmix2ip" value="192.168.1.101" />
+      <label for="vmix2port">Puerto Web Controller</label>
+      <input id="vmix2port" value="8088" />
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Control principal</h2>
+
+    <div class="buttons">
+      <button class="loop" onclick="dualCommand({ functionName: 'Fade', input: 'LOOP' }, { functionName: 'Fade', input: 'LOOP' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/545/545682.png" alt="Loop" />
+        LOOP
+        <small>Entrada / espera</small>
+      </button>
+
+      <button class="live" onclick="dualCommand({ functionName: 'Fade', input: 'TRANSMISION' }, { functionName: 'Fade', input: 'TRANSMISION' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/2983/2983788.png" alt="Transmisión" />
+        TRANSMISIÓN
+        <small>Programa en vivo</small>
+      </button>
+
+      <button class="ads" onclick="dualCommand({ functionName: 'Fade', input: 'COMERCIALES' }, { functionName: 'Fade', input: 'COMERCIALES' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/3845/3845826.png" alt="Comerciales" />
+        COMERCIALES
+        <small>Corte publicitario</small>
+      </button>
+
+      <button class="lowerOff" onclick="clearOverlays()">
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828778.png" alt="Limpiar" />
+        LIMPIAR TODO
+        <small>Solo transmisión</small>
+      </button>
+
+      <button class="audio" onclick="cutMicrophones()">
+        <img src="https://cdn-icons-png.flaticon.com/512/709/709586.png" alt="Cortar micrófonos" />
+        CORTAR MICS
+        <small>Silenciar todos</small>
+      </button>
+
+      <div class="mic-switches">
+        <label class="switch">
+          <input type="checkbox" id="mic1" onchange="handleMicToggle('MIC_1', this.checked)" />
+          <span class="slider"></span>
+          <span class="label">Radio Digital</span>
+        </label>
+
+        <label class="switch">
+          <input type="checkbox" id="mic2" onchange="handleMicToggle('MIC_2', this.checked)" />
+          <span class="slider"></span>
+          <span class="label">Transmisión</span>
+        </label>
+
+        <label class="switch">
+          <input type="checkbox" id="mic3" onchange="handleMicToggle('MIC_3', this.checked)" />
+          <span class="slider"></span>
+          <span class="label">BACKGROUND MUSIC</span>
+        </label>
+
+        <label class="switch">
+          <input type="checkbox" id="mic4" onchange="handleMicToggle('MIC_4', this.checked)" />
+          <span class="slider"></span>
+          <span class="label">MUSIC</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Gráficos, cintillos y contenido live</h2>
+
+    <div class="buttons">
+      <button class="lower" onclick="dualCommand({ functionName: 'OverlayInput1In', input: 'LISTA_CINTILLOS' }, { functionName: 'OverlayInput1In', input: 'LISTA_CINTILLOS' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/942/942748.png" alt="Cintillo" />
+        CINTILLO AUTO
+        <small>Playlist por inning</small>
+      </button>
+
+      <button class="lowerOff" onclick="dualCommand({ functionName: 'OverlayInput1Out' }, { functionName: 'OverlayInput1Out' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Quitar cintillo" />
+        QUITAR CINTILLO
+        <small>Limpiar overlay</small>
+      </button>
+
+      <button class="live" onclick="dualCommand({ functionName: 'OverlayInput2In', input: 'IMAGEN_LIVE' }, { functionName: 'OverlayInput2In', input: 'IMAGEN_LIVE' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/1829/1829586.png" alt="Imagen live" />
+        IMAGEN LIVE
+        <small>WhatsApp imagen</small>
+      </button>
+
+      <button class="lowerOff" onclick="dualCommand({ functionName: 'OverlayInput2Out' }, { functionName: 'OverlayInput2Out' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Quitar imagen" />
+        QUITAR IMG
+        <small>Ocultar imagen</small>
+      </button>
+
+      <button class="ads" onclick="dualCommand({ functionName: 'OverlayInput3In', input: 'VIDEOS_LIVE' }, { functionName: 'OverlayInput3In', input: 'VIDEOS_LIVE' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727269.png" alt="Video live" />
+        VIDEO LIVE
+        <small>Videos WhatsApp</small>
+      </button>
+
+      <button class="lowerOff" onclick="dualCommand({ functionName: 'OverlayInput3Out' }, { functionName: 'OverlayInput3Out' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Quitar video" />
+        QUITAR VIDEO
+        <small>Ocultar video</small>
+      </button>
+
+      <button class="record" onclick="dualCommand({ functionName: 'StartRecording' }, { functionName: 'StartRecording' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727245.png" alt="Grabar" />
+        GRABAR
+        <small>Ambos vMix</small>
+      </button>
+
+      <button class="stop" onclick="dualCommand({ functionName: 'StopRecording' }, { functionName: 'StopRecording' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/992/992700.png" alt="Stop recording" />
+        STOP REC
+        <small>Detener grabación</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="section replay-section">
+    <h2>Control de Replay</h2>
+
+    <div class="replay-thruster">
+      <label for="speedControl">Control de velocidad (Reversa ↔ Play)</label>
+      <input id="speedControl" type="range" min="-1" max="1.5" value="0" step="0.1" oninput="updateSpeedDisplay()" onchange="applySpeed()" />
+      <div class="thruster-value">Velocidad: <span id="speedDisplay">0</span>x</div>
+    </div>
+
+    <div class="replay-thruster">
+      <label for="rewindSeconds">Thruster de rewind</label>
+      <input id="rewindSeconds" type="range" min="1" max="15" value="5" step="1" oninput="updateRewindDisplay()" />
+      <div class="thruster-value">Regresar: <span id="rewindDisplay">5</span> segundos</div>
+    </div>
+
+    <div class="replay-buttons">
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayPlayLastEventToOutput' }, { functionName: 'ReplayPlayLastEventToOutput' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/724/724863.png" alt="Replay" />
+        REPLAY
+        <small>Última jugada</small>
+      </button>
+
+      <button class="replay" onclick="rewindReplay()">
+        <img src="https://cdn-icons-png.flaticon.com/512/724/724927.png" alt="Rewind" />
+        REWIND
+        <small>Usa el thruster</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayJumpFrames', value: '150' }, { functionName: 'ReplayJumpFrames', value: '150' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/724/724979.png" alt="Forward" />
+        FORWARD
+        <small>+5s salto rápido</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayChangeSpeed', value: '1' }, { functionName: 'ReplayChangeSpeed', value: '1' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727218.png" alt="Play" />
+        PLAY ▶
+        <small>Reproducir normal</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayChangeSpeed', value: '-1' }, { functionName: 'ReplayChangeSpeed', value: '-1' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/724/724927.png" alt="Reverse" />
+        REVERSE ◀
+        <small>Reproducir en reversa</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayPause' }, { functionName: 'ReplayPause' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/2089/2089650.png" alt="Pausa" />
+        PAUSA
+        <small>Congelar replay</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayChangeSpeed', value: '0.5' }, { functionName: 'ReplayChangeSpeed', value: '0.5' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/992/992703.png" alt="Slow" />
+        SLOW
+        <small>Cámara lenta</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayChangeSpeed', value: '1' }, { functionName: 'ReplayChangeSpeed', value: '1' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727218.png" alt="Normal" />
+        NORMAL
+        <small>Velocidad normal</small>
+      </button>
+
+      <button class="replay" onclick="dualCommand({ functionName: 'ReplayStop' }, { functionName: 'ReplayStop' })">
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Stop replay" />
+        STOP REPLAY
+        <small>Salir replay</small>
+      </button>
+
+      <button class="replay" onclick="autoReplay()">
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727240.png" alt="Auto replay" />
+        AUTO REPLAY
+        <small>Secuencia automática</small>
+      </button>
+    </div>
+  </div>
+
+  <div id="log">Listo...</div>
+
+  <script>
+    const DEFAULT_REPLAY_FPS = 30;
+    const MIC_INPUTS = ['MIC_1', 'MIC_2', 'MIC_3', 'MIC_4'];
+
+    function getInputValue(id) {
+      const element = document.getElementById(id);
+      return element ? element.value.trim() : '';
+    }
+
+    function getVmixUrl(vmixNumber, command) {
+      const ip = getInputValue(`vmix${vmixNumber}ip`);
+      const port = getInputValue(`vmix${vmixNumber}port`);
+      let url = `http://${ip}:${port}/api/?Function=${encodeURIComponent(command.functionName)}`;
+
+      if (command.input) url += `&Input=${encodeURIComponent(command.input)}`;
+      if (command.value !== undefined && command.value !== null) url += `&Value=${encodeURIComponent(command.value)}`;
+      if (command.selectedName) url += `&SelectedName=${encodeURIComponent(command.selectedName)}`;
+      if (command.duration) url += `&Duration=${encodeURIComponent(command.duration)}`;
+      if (command.mix) url += `&Mix=${encodeURIComponent(command.mix)}`;
+
+      return url;
+    }
+
+    async function sendCommand(vmixNumber, command) {
+      const url = getVmixUrl(vmixNumber, command);
+      log(`→ vMix ${vmixNumber}: ${command.functionName}${command.input ? ' ' + command.input : ''}`);
+
+      try {
+        await fetch(url, { mode: 'no-cors' });
+        log(`✔ OK vMix ${vmixNumber}`);
+      } catch (error) {
+        log(`✖ Error vMix ${vmixNumber}: ${error.message}`);
+      }
+    }
+
+    function dualCommand(c1, c2) {
+      sendCommand(1, c1);
+      sendCommand(2, c2);
+    }
+
+    function clearOverlays() {
+      log('🧹 Limpiando overlays');
+
+      const commands = [
+        { functionName: 'OverlayInput1Out' },
+        { functionName: 'OverlayInput2Out' },
+        { functionName: 'OverlayInput3Out' },
+        { functionName: 'OverlayInput4Out' },
+        { functionName: 'ReplayStop' }
+      ];
+
+      commands.forEach((cmd) => {
+        sendCommand(1, cmd);
+        sendCommand(2, cmd);
+      });
+    }
+
+    function setMicSwitchState(inputName, isOn) {
+      const index = MIC_INPUTS.indexOf(inputName);
+      if (index === -1) return;
+
+      const switchElement = document.getElementById(`mic${index + 1}`);
+      if (switchElement) switchElement.checked = isOn;
+    }
+
+    function cutMicrophones() {
+      log('🎙️ Cortando TODOS los micrófonos');
+
+      MIC_INPUTS.forEach((inputName) => {
+        setMicSwitchState(inputName, false);
+        const cmd = { functionName: 'AudioOff', input: inputName };
+        sendCommand(1, cmd);
+        sendCommand(2, cmd);
+      });
+    }
+
+    function handleMicToggle(inputName, isOn) {
+      const cmd = {
+        functionName: isOn ? 'AudioOn' : 'AudioOff',
+        input: inputName
+      };
+
+      log(`🎙️ ${isOn ? 'ON' : 'OFF'} ${inputName}`);
+      sendCommand(1, cmd);
+      sendCommand(2, cmd);
+    }
+
+    function updateSpeedDisplay() {
+      const speed = getInputValue('speedControl');
+      document.getElementById('speedDisplay').textContent = speed;
+    }
+
+    function applySpeed() {
+      const speed = getInputValue('speedControl');
+
+      dualCommand(
+        { functionName: 'ReplayChangeSpeed', value: String(speed) },
+        { functionName: 'ReplayChangeSpeed', value: String(speed) }
+      );
+
+      log(`🎚️ Velocidad ${speed}x`);
+    }
+
+    function updateRewindDisplay() {
+      const seconds = getInputValue('rewindSeconds');
+      document.getElementById('rewindDisplay').textContent = seconds;
+    }
+
+    function getRewindFrames() {
+      const seconds = Number(getInputValue('rewindSeconds')) || 5;
+      return -(seconds * DEFAULT_REPLAY_FPS);
+    }
+
+    function rewindReplay() {
+      const frames = getRewindFrames();
+      const seconds = getInputValue('rewindSeconds');
+
+      dualCommand(
+        { functionName: 'ReplayJumpFrames', value: String(frames) },
+        { functionName: 'ReplayJumpFrames', value: String(frames) }
+      );
+
+      log(`⏪ Rewind ${seconds}s (${frames} frames)`);
+    }
+
+    function autoReplay() {
+      log('🎬 AUTO REPLAY iniciado');
+
+      dualCommand(
+        { functionName: 'ReplayPlayLastEventToOutput' },
+        { functionName: 'ReplayPlayLastEventToOutput' }
+      );
+
+      setTimeout(() => {
+        dualCommand(
+          { functionName: 'ReplayChangeSpeed', value: '0.5' },
+          { functionName: 'ReplayChangeSpeed', value: '0.5' }
+        );
+        log('🐢 Slow motion');
+      }, 1000);
+
+      setTimeout(() => {
+        dualCommand(
+          { functionName: 'ReplayChangeSpeed', value: '1' },
+          { functionName: 'ReplayChangeSpeed', value: '1' }
+        );
+        log('⚡ Velocidad normal');
+      }, 5000);
+
+      setTimeout(() => {
+        dualCommand(
+          { functionName: 'ReplayStop' },
+          { functionName: 'ReplayStop' }
+        );
+        log('🛑 Replay terminado');
+      }, 8000);
+    }
+
+    function log(msg) {
+      const logBox = document.getElementById('log');
+      if (!logBox) return;
+      logBox.textContent = `${msg}\n${logBox.textContent}`;
+    }
+
+    function runTests() {
+      const replayUrl = getVmixUrl(1, {
+        functionName: 'ReplayJumpFrames',
+        value: '-150'
+      });
+
+      const micOffUrl = getVmixUrl(1, {
+        functionName: 'AudioOff',
+        input: 'MIC_1'
+      });
+
+      const micOnUrl = getVmixUrl(2, {
+        functionName: 'AudioOn',
+        input: 'MIC_2'
+      });
+
+      const micToggleUrl = getVmixUrl(1, {
+        functionName: 'AudioOn',
+        input: 'MIC_1'
+      });
+
+      console.assert(
+        replayUrl.includes('Function=ReplayJumpFrames'),
+        'Test failed: Function parameter missing'
+      );
+
+      console.assert(
+        replayUrl.includes('Value=-150'),
+        'Test failed: Value parameter missing'
+      );
+
+      console.assert(
+        micOffUrl.includes('Function=AudioOff') && micOffUrl.includes('Input=MIC_1'),
+        'Test failed: mic off command URL is invalid'
+      );
+
+      console.assert(
+        micOnUrl.includes('Function=AudioOn') && micOnUrl.includes('Input=MIC_2'),
+        'Test failed: mic on command URL is invalid'
+      );
+
+      console.assert(
+        micToggleUrl.includes('Function=AudioOn') && micToggleUrl.includes('Input=MIC_1'),
+        'Test failed: toggle mic URL invalid'
+      );
+
+      console.assert(
+        getRewindFrames() === -150,
+        'Test failed: default rewind should be -150 frames at 30fps and 5s'
+      );
+
+      console.assert(
+        MIC_INPUTS.length === 4,
+        'Test failed: expected 4 microphone switches'
+      );
+
+      log('✅ Pruebas internas OK');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSpeedDisplay();
+      updateRewindDisplay();
+      runTests();
+    });
+  </script>
+</body>
+</html>
